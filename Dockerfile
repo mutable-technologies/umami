@@ -59,11 +59,18 @@ COPY --from=builder /app/generated ./generated
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
+# Create a health endpoint to accomodate Once
+USER root
+RUN mkdir -p /app/public && echo "OK" > /app/public/up
 USER nextjs
 
-EXPOSE 3000
+EXPOSE 80
 
 ENV HOSTNAME=0.0.0.0
-ENV PORT=3000
+ENV PORT=80
+
+ENV DATABASE_TYPE=sqlite
+ENV DATABASE_URL=file:/storage/umami.db
+ENV APP_SECRET=replace-me-with-a-random-string
 
 CMD ["pnpm", "start-docker"]
