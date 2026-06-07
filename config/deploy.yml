@@ -1,5 +1,5 @@
 # Name of your application. Used to uniquely configure containers.
-service: umami-official
+service: umami
 
 # Name of the container image.
 image: alpine:latest
@@ -82,7 +82,7 @@ ssh:
 # Use accessory services (secrets come from .kamal/secrets).
 #
 accessories:
-  umami:
+  umami-app:
     image: ghcr.io/umami-software/umami:postgresql-latest
     roles:
       - web
@@ -91,6 +91,19 @@ accessories:
       secret:
         - DATABASE_URL:UMAMI_DATABASE_URL
         - APP_SECRET:UMAMI_APP_SECRET
+  umami-db:
+    image: postgres:16-alpine
+    roles:
+      - web
+    port: "5432:5432"
+    env:
+      clear:
+        POSTGRES_USER: umami
+        POSTGRES_DB: umami_db
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - /var/lib/postgresql/data:/var/lib/postgresql/data
 #   db:
 #     image: mysql:8.0
 #     host: 192.168.0.2
