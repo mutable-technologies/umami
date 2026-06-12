@@ -22,6 +22,10 @@ proxy:
   host: umami.mutabletechnologies.com
   # Proxy connects to your container on port 80 by default.
   app_port: 3000
+  healthcheck:
+    path: /api/heartbeat
+    interval: 3
+    timeout: 30
 
 # Credentials for your image host.
 registry:
