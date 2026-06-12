@@ -105,7 +105,6 @@ accessories:
         POSTGRES_DB: umami_db
       secret:
         - POSTGRES_PASSWORD
-    network: umami-network
     directories:
       - /var/lib/postgresql/data:/var/lib/postgresql/data
 #   db:
