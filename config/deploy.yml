@@ -2,7 +2,7 @@
 service: umami
 
 # Name of the container image.
-image: alpine:latest
+image: mutable-technologies/umami
 
 # Deploy to these servers.
 servers:
@@ -18,7 +18,7 @@ servers:
 #
 # Note: If using Cloudflare, set encryption mode in SSL/TLS setting to "Full" to enable CF-to-app encryption.
 proxy:
-  ssl: true
+  ssl: false
   host: umami.mutabletechnologies.com
   # Proxy connects to your container on port 80 by default.
   app_port: 3000
@@ -36,6 +36,8 @@ registry:
 # Configure builder setup.
 builder:
   arch: amd64
+  context: "."
+  dockerfile: Dockerfile.prebuilt
   # remote: ssh://root@5.161.69.50
   # local: false
   # Pass in additional build args needed for your Dockerfile.
@@ -43,12 +45,10 @@ builder:
   #   RUBY_VERSION: <%= ENV["RBENV_VERSION"] || ENV["rvm_ruby_string"] || "#{RUBY_ENGINE}-#{RUBY_ENGINE_VERSION}" %>
 
 # Inject ENV variables into containers (secrets come from .kamal/secrets).
-#
-# env:
-#   clear:
-#     DB_HOST: 192.168.0.2
-#   secret:
-#     - RAILS_MASTER_KEY
+env:
+  secret:
+    - DATABASE_URL
+    - APP_SECRET
 
 # Aliases are triggered with "bin/kamal <alias>". You can overwrite arguments on invocation:
 # "bin/kamal app logs -r job" will tail logs from the first server in the job section.
@@ -82,15 +82,18 @@ ssh:
 # Use accessory services (secrets come from .kamal/secrets).
 #
 accessories:
-  umami-app:
-    image: ghcr.io/umami-software/umami:postgresql-latest
-    roles:
-      - web
-    port: "3000:3000"
-    env:
-      secret:
-        - DATABASE_URL:UMAMI_DATABASE_URL
-        - APP_SECRET:UMAMI_APP_SECRET
+  # umami-app:
+    # image: ghcr.io/umami-software/umami:postgresql-latest
+    # roles:
+      # - web
+    # port: "3000:3000"
+    # env:
+      # secret:
+        # - DATABASE_URL
+        # - APP_SECRET
+    # network: umami-network
+    # options:
+      # link: "umami-umami-db:umami-db"
   umami-db:
     image: postgres:16-alpine
     roles:
@@ -102,6 +105,7 @@ accessories:
         POSTGRES_DB: umami_db
       secret:
         - POSTGRES_PASSWORD
+    network: umami-network
     directories:
       - /var/lib/postgresql/data:/var/lib/postgresql/data
 #   db:
