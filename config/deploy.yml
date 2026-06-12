@@ -94,7 +94,7 @@ accessories:
     # network: umami-network
     # options:
       # link: "umami-umami-db:umami-db"
-  umami-db:
+  db:
     image: postgres:16-alpine
     roles:
       - web
